@@ -12,10 +12,28 @@ import {
 
 export const AI_FISH_COUNT = 30;
 export const PLAYER_START_SIZE = 20;
+// Raza din jurul jucătorului în care nu apar pești AI la începutul jocului
+export const SAFE_SPAWN_DISTANCE = 120;
+const MAX_SPAWN_ATTEMPTS = 20;
 
 // Doi pești se ating când distanța dintre centre e mai mică decât media mărimilor
 export function isTouching(fish1: FishProps, fish2: FishProps) {
   return calculateDistance(fish1, fish2) < (fish1.size + fish2.size) / 2;
+}
+
+// Alege o poziție de pornire pentru un pește AI, departe de jucător: altfel un
+// pește mai mare poate apărea peste el și jocul se termină din primul cadru
+function getSpawnPosition(playerFish: FishProps, width: number, height: number) {
+  // În acvariile mici raza se micșorează ca să rămână loc pentru pești
+  const safeDistance = Math.min(SAFE_SPAWN_DISTANCE, Math.min(width, height) / 3);
+  let position = getRandomPosition(width, height);
+
+  for (let attempt = 1; attempt < MAX_SPAWN_ATTEMPTS; attempt++) {
+    if (Math.hypot(position.x - playerFish.x, position.y - playerFish.y) >= safeDistance) break;
+    position = getRandomPosition(width, height);
+  }
+
+  return position;
 }
 
 // Starea de început: jucătorul în centru și peștii AI împrăștiați prin acvariu
@@ -33,7 +51,7 @@ export function createInitialGameState(width: number, height: number): GameState
 
   const aiFishes: FishProps[] = Array.from({ length: AI_FISH_COUNT }, (_, i) => ({
     id: i + 1,
-    ...getRandomPosition(width, height),
+    ...getSpawnPosition(playerFish, width, height),
     size: getRandomSize(),
     speed: getRandomSpeed(),
     color: getRandomColor(),
