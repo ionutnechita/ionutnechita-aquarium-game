@@ -1,12 +1,5 @@
 // /lib/utils.ts - Utilități pentru joc
-import { ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 import { FishProps } from './types';
-
-// Funcție pentru combinarea claselor Tailwind
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
 
 // Funcții pentru jocul cu pești
 export function getRandomPosition(maxX: number, maxY: number) {
