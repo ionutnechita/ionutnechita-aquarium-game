@@ -1,5 +1,6 @@
 import type p5 from 'p5';
 import { BubbleProps, FishProps } from '@/app/lib/types';
+import { isFacingLeft } from '@/app/lib/utils';
 
 export const createSketch2D = (p: p5, width: number, height: number, bubbles: BubbleProps[]) => {
   // Funcții de desenare pentru modul 2D
@@ -162,13 +163,12 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
     p.push();
     p.translate(fish.x, fish.y);
 
-    // Direcție corectă
-    let angle = fish.direction;
-    // Inversăm direcția dacă peștele merge spre stânga
-    if (angle > p.PI / 2 && angle < 3 * p.PI / 2) {
-      angle += p.PI;
+    // Capul peștelui este desenat spre +x, deci rotim către direcția de mers
+    // și oglindim peștii care înoată spre stânga ca să nu fie cu burta în sus
+    p.rotate(fish.direction);
+    if (isFacingLeft(fish.direction)) {
+      p.scale(1, -1);
     }
-    p.rotate(angle);
 
     // Obținem culorile peștelui
     let baseColor: p5.Color;

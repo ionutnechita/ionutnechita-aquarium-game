@@ -46,3 +46,8 @@ export function canEat(predator: FishProps, prey: FishProps) {
   return predator.size > prey.size * 1.2;
 }
 
+export function isFacingLeft(direction: number) {
+  // Peștii care înoată spre stânga sunt oglindiți pe verticală, altfel ar
+  // apărea cu burta în sus după rotație
+  return Math.cos(direction) < 0;
+}

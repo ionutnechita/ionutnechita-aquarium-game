@@ -1,11 +1,14 @@
 "use client"
 import React from 'react';
 import { FishProps } from '@/app/lib/types';
+import { isFacingLeft } from '@/app/lib/utils';
 
 export const PlayerFish: React.FC<FishProps> = ({ x, y, size, color, direction }) => {
-  // Calculăm unghiul de rotație în grade
-  const rotationDeg = (direction * 180 / Math.PI) + 
-    (direction > Math.PI / 2 && direction < 3 * Math.PI / 2 ? 180 : 0);
+  // Peștele este desenat cu capul spre stânga: îl întoarcem cu capul spre
+  // direcția de mers și îl oglindim când înoată spre stânga, ca să nu apară
+  // cu burta în sus
+  const rotationDeg = direction * 180 / Math.PI;
+  const flipY = isFacingLeft(direction) ? -1 : 1;
 
   // Definim toate stilurile calculate în JavaScript înainte de a le folosi în JSX
   const fishStyle: React.CSSProperties = {
@@ -14,7 +17,7 @@ export const PlayerFish: React.FC<FishProps> = ({ x, y, size, color, direction }
     top: `${y - size/4}px`,
     width: `${size}px`,
     height: `${size/2}px`,
-    transform: `rotate(${rotationDeg}deg)`,
+    transform: `rotate(${rotationDeg}deg) scale(-1, ${flipY})`,
     transition: 'transform 0.1s ease-out',
     zIndex: 10,
   };
