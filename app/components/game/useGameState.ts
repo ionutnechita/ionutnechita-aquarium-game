@@ -1,8 +1,8 @@
 "use client"
 // /components/game/useGameState.ts
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { FishProps, GameState } from '@/app/lib/types';
-import { getRandomPosition, getRandomColor, getRandomSize, getRandomSpeed, getRandomDirection, calculateDistance, canEat } from '@/app/lib/utils';
+import { getRandomColor, getRandomSize, getRandomSpeed, getRandomDirection, calculateDistance, canEat } from '@/app/lib/utils';
 import { useSound } from './useSound';
 
 export const useGameState = (containerWidth: number, containerHeight: number) => {
@@ -39,17 +39,18 @@ export const useGameState = (containerWidth: number, containerHeight: number) =>
     };
   });
 
-  const [prevFishCount, setPrevFishCount] = useState(gameState.aiFishes.length);
-  const [prevGameOver, setPrevGameOver] = useState(gameState.gameOver);
+  // Valorile din randarea anterioară, folosite doar pentru a declanșa sunetele
+  const prevFishCountRef = useRef(gameState.aiFishes.length);
+  const prevGameOverRef = useRef(gameState.gameOver);
 
   useEffect(() => {
     // Verificăm dacă a fost mâncat un pește
-    if (gameState.aiFishes.length < prevFishCount) {
+    if (gameState.aiFishes.length < prevFishCountRef.current) {
       playEatSound();
     }
 
     // Verificăm dacă jocul s-a terminat
-    if (gameState.gameOver && !prevGameOver) {
+    if (gameState.gameOver && !prevGameOverRef.current) {
       if (gameState.aiFishes.length === 0) {
         playVictorySound();
       } else {
@@ -57,9 +58,9 @@ export const useGameState = (containerWidth: number, containerHeight: number) =>
       }
     }
 
-    setPrevFishCount(gameState.aiFishes.length);
-    setPrevGameOver(gameState.gameOver);
-  }, [gameState.aiFishes.length, gameState.gameOver, prevFishCount, prevGameOver, playEatSound, playGameOverSound, playVictorySound]);
+    prevFishCountRef.current = gameState.aiFishes.length;
+    prevGameOverRef.current = gameState.gameOver;
+  }, [gameState.aiFishes.length, gameState.gameOver, playEatSound, playGameOverSound, playVictorySound]);
 
   const movePlayerFish = useCallback((x: number, y: number) => {
     setGameState(prevState => {
@@ -160,7 +161,7 @@ export const useGameState = (containerWidth: number, containerHeight: number) =>
   }, [containerWidth, containerHeight]);
 
   const resetGame = useCallback(() => {
-    setGameState(prevState => {
+    setGameState(() => {
       const initialPlayerFish: FishProps = {
         id: 0,
         x: containerWidth / 2,

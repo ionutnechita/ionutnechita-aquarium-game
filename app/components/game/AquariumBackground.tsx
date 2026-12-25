@@ -1,14 +1,13 @@
 "use client"
 // /components/game/AquariumBackground.tsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 interface Bubble {
   id: number;
   x: number;
-  y: number;
+  offset: number;
   size: number;
   speed: number;
-  delay: number;
 }
 
 interface WaterPlant {
@@ -25,85 +24,76 @@ interface AquariumBackgroundProps {
   height: number;
 }
 
+const PLANT_COLORS = ['#0d9b76', '#0a8967', '#06725c', '#0b9e5f', '#085c43', '#128470'];
+
+// Distanța (în px) cu care bulele pornesc sub acvariu și dispar deasupra lui
+const BUBBLE_START_MARGIN = 50;
+const BUBBLE_END_MARGIN = 20;
+
+// Generator pseudo-aleator cu seed (mulberry32): decorul rămâne identic între
+// randări și poate fi calculat direct în timpul randării, fără stare suplimentară
+const createRandom = (seed: number) => {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
 export const AquariumBackground: React.FC<AquariumBackgroundProps> = ({ width, height }) => {
-  const [bubbles, setBubbles] = useState<Bubble[]>([]);
-  const [plants, setPlants] = useState<WaterPlant[]>([]);
-  const [randomStyles, setRandomStyles] = useState({
-    gradientPos1: "30%",
-    gradientPos2: "70%",
-  });
-  
-  // Generăm bule aleatorii
-  useEffect(() => {
-    // Generează valori aleatorii pentru stiluri
-    setRandomStyles({
-      gradientPos1: `${Math.floor(Math.random() * 100)}%`,
-      gradientPos2: `${Math.floor(Math.random() * 100)}%`,
-    });
-    
-    const bubbleCount = Math.floor(width / 50); // O bulă la fiecare ~50px
-    const newBubbles: Bubble[] = [];
-    
-    for (let i = 0; i < bubbleCount; i++) {
-      newBubbles.push({
-        id: i,
-        x: Math.random() * width,
-        y: height + Math.random() * 50, // Pornesc de sub acvariu
-        size: Math.random() * 8 + 2, // Între 2px și 10px
-        speed: Math.random() * 2 + 1, // Între 1 și 3
-        delay: Math.random() * 10 // Delay aleatoriu pentru animație
-      });
-    }
-    
-    setBubbles(newBubbles);
-    
-    // Generăm plante acvatice
-    const plantCount = Math.floor(width / 150); // Mai puține plante
-    const newPlants: WaterPlant[] = [];
-    
-    const plantColors = [
-      '#0d9b76', '#0a8967', '#06725c', '#0b9e5f', '#085c43', '#128470'
-    ];
-    
-    for (let i = 0; i < plantCount; i++) {
-      newPlants.push({
-        id: i,
-        x: Math.random() * width,
-        height: Math.random() * (height * 0.4) + (height * 0.2), // Între 20% și 60% din înălțimea acvariului
-        width: Math.random() * 20 + 10, // Lățime între 10px și 30px
-        color: plantColors[Math.floor(Math.random() * plantColors.length)],
-        swayAmount: Math.random() * 10 + 5 // Cantitatea de legănare
-      });
-    }
-    
-    setPlants(newPlants);
+  // Numărul de pași de animație scurși (un pas la 50ms)
+  const [tick, setTick] = useState(0);
+
+  const { bubbles, plants, gravel } = useMemo(() => {
+    const random = createRandom(Math.round(width) * 7919 + Math.round(height));
+    const travel = height + BUBBLE_START_MARGIN + BUBBLE_END_MARGIN;
+
+    const gravel = {
+      gradientPos1: `${Math.floor(random() * 100)}%`,
+      gradientPos2: `${Math.floor(random() * 100)}%`,
+    };
+
+    // Generăm bule: o bulă la fiecare ~50px
+    const bubbles: Bubble[] = Array.from({ length: Math.floor(width / 50) }, (_, i) => ({
+      id: i,
+      x: random() * width,
+      offset: random() * travel, // Poziția de pornire pe traseul bulei
+      size: random() * 8 + 2, // Între 2px și 10px
+      speed: random() * 2 + 1, // Între 1 și 3
+    }));
+
+    // Generăm plante acvatice: mai puține decât bulele
+    const plants: WaterPlant[] = Array.from({ length: Math.floor(width / 150) }, (_, i) => ({
+      id: i,
+      x: random() * width,
+      height: random() * (height * 0.4) + (height * 0.2), // Între 20% și 60% din înălțimea acvariului
+      width: random() * 20 + 10, // Lățime între 10px și 30px
+      color: PLANT_COLORS[Math.floor(random() * PLANT_COLORS.length)],
+      swayAmount: random() * 10 + 5, // Cantitatea de legănare
+    }));
+
+    return { bubbles, plants, gravel };
   }, [width, height]);
-  
+
   // Animăm bulele
   useEffect(() => {
-    const moveBubbles = () => {
-      setBubbles(prevBubbles => 
-        prevBubbles.map(bubble => {
-          let newY = bubble.y - bubble.speed;
-          
-          // Resetăm bula dacă a ieșit din acvariu
-          if (newY < -20) {
-            newY = height + Math.random() * 20;
-          }
-          
-          return {
-            ...bubble,
-            y: newY,
-            x: bubble.x + Math.sin(newY / 30) * 0.5 // Adăugăm mișcare ușoară stânga-dreapta
-          };
-        })
-      );
+    const interval = setInterval(() => setTick(prevTick => prevTick + 1), 50);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Bulele urcă de sub acvariu până deasupra lui, apoi o iau de la capăt
+  const bubbleTravel = height + BUBBLE_START_MARGIN + BUBBLE_END_MARGIN;
+  const bubblePosition = (bubble: Bubble) => {
+    const y = height + BUBBLE_START_MARGIN - ((bubble.offset + bubble.speed * tick) % bubbleTravel);
+    return {
+      x: bubble.x + Math.sin(y / 30) * 5, // Mișcare ușoară stânga-dreapta
+      y,
     };
-    
-    const animationFrame = setInterval(moveBubbles, 50);
-    return () => clearInterval(animationFrame);
-  }, [height]);
-  
+  };
+
   return (
     <div className="absolute inset-0 overflow-hidden">
       {/* Fundul acvariului - pietriș */}
@@ -112,7 +102,7 @@ export const AquariumBackground: React.FC<AquariumBackgroundProps> = ({ width, h
         style={{ 
           height: '10%', 
           background: 'linear-gradient(to bottom, #95735c 0%, #b5967c 100%)',
-          backgroundImage: `radial-gradient(circle at ${randomStyles.gradientPos1} ${randomStyles.gradientPos2}, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.1) 100%), radial-gradient(circle at ${randomStyles.gradientPos2} ${randomStyles.gradientPos1}, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.1) 100%)`,
+          backgroundImage: `radial-gradient(circle at ${gravel.gradientPos1} ${gravel.gradientPos2}, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.1) 100%), radial-gradient(circle at ${gravel.gradientPos2} ${gravel.gradientPos1}, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.1) 100%)`,
           backgroundSize: '10px 10px'
         }}
       />
@@ -151,24 +141,26 @@ export const AquariumBackground: React.FC<AquariumBackgroundProps> = ({ width, h
       ))}
       
       {/* Bule de aer */}
-      {bubbles.map(bubble => (
-        <div
-          key={`bubble-${bubble.id}`}
-          style={{
-            position: 'absolute',
-            left: bubble.x,
-            top: bubble.y,
-            width: bubble.size,
-            height: bubble.size,
-            borderRadius: '50%',
-            backgroundColor: 'rgba(255, 255, 255, 0.3)',
-            boxShadow: 'inset -1px -1px 1px rgba(0, 0, 0, 0.1), inset 1px 1px 1px rgba(255, 255, 255, 0.3)',
-            animationDelay: `${bubble.delay}s`,
-            zIndex: 2
-          }}
-        />
-      ))}
-      
+      {bubbles.map(bubble => {
+        const { x, y } = bubblePosition(bubble);
+        return (
+          <div
+            key={`bubble-${bubble.id}`}
+            style={{
+              position: 'absolute',
+              left: x,
+              top: y,
+              width: bubble.size,
+              height: bubble.size,
+              borderRadius: '50%',
+              backgroundColor: 'rgba(255, 255, 255, 0.3)',
+              boxShadow: 'inset -1px -1px 1px rgba(0, 0, 0, 0.1), inset 1px 1px 1px rgba(255, 255, 255, 0.3)',
+              zIndex: 2
+            }}
+          />
+        );
+      })}
+
       {/* Reflexii de lumină pe suprafața apei */}
       <div 
         className="absolute top-0 left-0 right-0"

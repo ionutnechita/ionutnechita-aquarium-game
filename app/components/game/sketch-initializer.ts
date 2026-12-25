@@ -1,33 +1,53 @@
-import { FishProps } from '@/app/lib/types';
+import type p5 from 'p5';
+import { BubbleProps, FishProps } from '@/app/lib/types';
 import { createSketch2D } from './renderers/sketch2D';
 
-export const initializeSketch = (
-  p5Module: any,
-  container: HTMLDivElement,
-  p5InstanceRef: React.MutableRefObject<any>,
-  sketchInitializedRef: React.MutableRefObject<boolean>,
-  initialWidth: number,
-  initialHeight: number,
-  playerFish: FishProps,
-  aiFishes: FishProps[]
-) => {
-  if (sketchInitializedRef.current) return;
+// Instanța p5 extinsă cu metodele prin care React trimite starea jocului
+export interface FishTankSketch extends p5 {
+  updateCanvasSize: (newWidth: number, newHeight: number) => void;
+  updateFishState: (newPlayerFish: FishProps, newAiFishes: FishProps[]) => void;
+}
 
-  const sketch = (p: any) => {
+export interface FishTankSketchState {
+  width: number;
+  height: number;
+  playerFish: FishProps;
+  aiFishes: FishProps[];
+}
+
+export const createFishTankSketch = (
+  P5: typeof p5,
+  container: HTMLDivElement,
+  initial: FishTankSketchState
+): FishTankSketch => {
+  const sketch = (instance: p5) => {
+    const p = instance as FishTankSketch;
+
     // Salvăm starea peștilor pentru a fi accesibilă în draw()
-    let currentPlayerFish = playerFish;
-    let currentAiFishes = aiFishes;
-    let currentWidth = initialWidth;
-    let currentHeight = initialHeight;
+    let currentPlayerFish = initial.playerFish;
+    let currentAiFishes = initial.aiFishes;
+    let currentWidth = initial.width;
+    let currentHeight = initial.height;
 
     // Variabile pentru animații
-    let bubbles: any[] = [];
+    let bubbles: BubbleProps[] = [];
+
+    // Inițializăm bulele
+    const initializeBubbles = () => {
+      bubbles = [];
+      for (let i = 0; i < 50; i++) {
+        bubbles.push({
+          x: p.random(currentWidth),
+          y: p.random(currentHeight, currentHeight * 1.2),
+          size: p.random(2, 8),
+          speed: p.random(0.5, 2)
+        });
+      }
+    };
 
     p.setup = () => {
-      console.log("P5 setup called with dimensions:", initialWidth, initialHeight);
-
       // Creăm canvas 2D
-      const canvas = p.createCanvas(initialWidth, initialHeight);
+      const canvas = p.createCanvas(currentWidth, currentHeight);
 
       // Asigurăm-ne că stilurile canvas-ului sunt corecte pentru a ocupa tot spațiul
       canvas.style('display', 'block');
@@ -45,24 +65,9 @@ export const initializeSketch = (
       initializeBubbles();
     };
 
-    // Inițializăm bulele
-    const initializeBubbles = () => {
-      bubbles = [];
-      for (let i = 0; i < 50; i++) {
-        bubbles.push({
-          x: p.random(currentWidth),
-          y: p.random(currentHeight, currentHeight * 1.2),
-          z: 0, // Nu mai folosim z în 2D
-          size: p.random(2, 8),
-          speed: p.random(0.5, 2)
-        });
-      }
-    };
-
     // Funcție pentru actualizarea dimensiunilor canvas-ului
     p.updateCanvasSize = (newWidth: number, newHeight: number) => {
       if (newWidth !== currentWidth || newHeight !== currentHeight) {
-        console.log("Resizing canvas to:", newWidth, newHeight);
         p.resizeCanvas(newWidth, newHeight);
         currentWidth = newWidth;
         currentHeight = newHeight;
@@ -72,10 +77,8 @@ export const initializeSketch = (
 
     // Handler pentru redimensionarea ferestrei
     p.windowResized = () => {
-      if (container) {
-        const rect = container.getBoundingClientRect();
-        p.updateCanvasSize(rect.width, rect.height);
-      }
+      const rect = container.getBoundingClientRect();
+      p.updateCanvasSize(rect.width, rect.height);
     };
 
     // Actualizăm starea peștilor - apelat din exterior
@@ -92,7 +95,5 @@ export const initializeSketch = (
   };
 
   // Creăm instanța p5
-  p5InstanceRef.current = new p5Module(sketch, container);
-  sketchInitializedRef.current = true;
+  return new P5(sketch, container) as FishTankSketch;
 };
-

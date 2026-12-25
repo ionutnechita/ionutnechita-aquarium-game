@@ -1,6 +1,7 @@
-import { FishProps } from '@/app/lib/types';
+import type p5 from 'p5';
+import { BubbleProps, FishProps } from '@/app/lib/types';
 
-export const createSketch2D = (p: any, width: number, height: number, bubbles: any[]) => {
+export const createSketch2D = (p: p5, width: number, height: number, bubbles: BubbleProps[]) => {
   // Funcții de desenare pentru modul 2D
   
   const drawBackground = () => {
@@ -171,16 +172,15 @@ export const createSketch2D = (p: any, width: number, height: number, bubbles: a
     p.rotate(angle);
 
     // Obținem culorile peștelui
-    let baseColor;
+    let baseColor: p5.Color;
     try {
       baseColor = p.color(fish.color);
-    } catch (e) {
+    } catch {
       // Fallback în caz că culoarea nu poate fi interpretată
       baseColor = p.color('#FF4757');
     }
 
     const highlightColor = p.lerpColor(baseColor, p.color(255), 0.3);
-    const shadowColor = p.lerpColor(baseColor, p.color(0), 0.3);
 
     // Dimensiunea peștelui
     const fishLength = fish.size;
