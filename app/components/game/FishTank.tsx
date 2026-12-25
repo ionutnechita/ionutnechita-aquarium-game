@@ -40,18 +40,14 @@ export const FishTank: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    let gameLoop: NodeJS.Timeout;
+    if (showStartDialog) return;
 
-    if (!showStartDialog) {
-      gameLoop = setInterval(() => {
-        updateGame();
-      }, 1000 / 60); // 60 FPS
-    }
+    // updateGame se schimbă odată cu dimensiunile acvariului, așa că bucla
+    // trebuie repornită pentru ca peștii să folosească marginile actuale
+    const gameLoop = setInterval(updateGame, 1000 / 60); // 60 FPS
 
-    return () => {
-      if (gameLoop) clearInterval(gameLoop);
-    };
-  }, [showStartDialog]);
+    return () => clearInterval(gameLoop);
+  }, [showStartDialog, updateGame]);
 
   const mouseMoveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastMousePosRef = useRef({ x: 0, y: 0 });
