@@ -113,8 +113,6 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
 
   const drawBubbles = () => {
     // Actualizăm și desenăm bulele
-    p.fill(255, 255, 255, 150);
-
     bubbles.forEach((bubble, index) => {
       // Mișcăm bulele în sus
       bubble.y -= bubble.speed;
@@ -125,8 +123,9 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
       // Verificăm dacă bula este în limitele canvas-ului
       if (bubble.x >= 0 && bubble.x <= width && bubble.y >= 0 && bubble.y <= height) {
         // Desenăm bula cu efect de strălucire
+        p.fill(0, 0, 100, 60);
         p.ellipse(bubble.x, bubble.y, bubble.size);
-        p.fill(255, 255, 255, 200);
+        p.fill(0, 0, 100, 80);
         p.ellipse(bubble.x - bubble.size / 4, bubble.y - bubble.size / 4, bubble.size / 3);
       }
 
@@ -180,7 +179,12 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
       baseColor = p.color('#FF4757');
     }
 
-    const highlightColor = p.lerpColor(baseColor, p.color(255), 0.3);
+    // Variante mai deschise/mai închise cu aceeași nuanță ca a peștelui
+    const hue = p.hue(baseColor);
+    const saturation = p.saturation(baseColor);
+    const brightness = p.brightness(baseColor);
+    const highlightColor = p.color(hue, saturation * 0.7, brightness + (100 - brightness) * 0.3);
+    const finColor = p.color(hue, saturation, brightness * 0.9);
 
     // Dimensiunea peștelui
     const fishLength = fish.size;
@@ -207,7 +211,7 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
     );
 
     // Aripioare
-    p.fill(p.lerpColor(baseColor, p.color(0), 0.1));
+    p.fill(finColor);
 
     // Aripioara de sus
     p.triangle(
@@ -237,16 +241,16 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
     );
 
     // Ochiul
-    p.fill(255);
+    p.fill(0, 0, 100);
     p.ellipse(fishLength * 0.25, -fishHeight * 0.1, fishLength * 0.15, fishHeight * 0.15);
-    p.fill(0);
+    p.fill(0, 0, 0);
     p.ellipse(fishLength * 0.3, -fishHeight * 0.1, fishLength * 0.07, fishHeight * 0.07);
 
     // Efecte speciale pentru peștele jucător
     if (isPlayer) {
       // Contur strălucitor
-      const glowIntensity = 150 + p.sin(p.frameCount * 0.1) * 50;
-      p.stroke(255, 255, 0, glowIntensity);
+      const glowIntensity = 60 + p.sin(p.frameCount * 0.1) * 20;
+      p.stroke(60, 100, 100, glowIntensity);
       p.strokeWeight(2);
       p.noFill();
       p.ellipse(0, 0, fishLength + 4, fishHeight + 4);
@@ -257,7 +261,7 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
         const particleSize = (5 - i) * 0.8;
         const distance = (i + 1) * 8;
         const xOffset = p.sin(p.frameCount * 0.1 + i) * 3;
-        p.fill(255, 255, 255, 100 - i * 20);
+        p.fill(0, 0, 100, 40 - i * 8);
         p.ellipse(-fishLength * 0.6 - distance + xOffset,
           p.sin(p.frameCount * 0.2 + i) * 5,
           particleSize, particleSize);

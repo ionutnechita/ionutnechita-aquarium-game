@@ -58,7 +58,8 @@ export const createFishTankSketch = (
       canvas.style('height', '100%');
       canvas.style('z-index', '1');
 
-      p.colorMode(p.HSB, 100);
+      // Nuanța în grade (0-360), restul componentelor și alfa în procente
+      p.colorMode(p.HSB, 360, 100, 100, 100);
       p.frameRate(60);
 
       // Generăm bule
