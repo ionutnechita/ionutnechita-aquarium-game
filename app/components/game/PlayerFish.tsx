@@ -1,6 +1,6 @@
 "use client"
 import React from 'react';
-import { FishProps } from '@/lib/types';
+import { FishProps } from '@/app/lib/types';
 
 export const PlayerFish: React.FC<FishProps> = ({ x, y, size, color, direction }) => {
   // Calculăm unghiul de rotație în grade
@@ -8,7 +8,7 @@ export const PlayerFish: React.FC<FishProps> = ({ x, y, size, color, direction }
     (direction > Math.PI / 2 && direction < 3 * Math.PI / 2 ? 180 : 0);
 
   // Definim toate stilurile calculate în JavaScript înainte de a le folosi în JSX
-  const fishStyle = {
+  const fishStyle: React.CSSProperties = {
     position: 'absolute',
     left: `${x - size/2}px`,
     top: `${y - size/4}px`,
@@ -19,7 +19,7 @@ export const PlayerFish: React.FC<FishProps> = ({ x, y, size, color, direction }
     zIndex: 10,
   };
 
-  const bodyStyle = {
+  const bodyStyle: React.CSSProperties = {
     width: '100%',
     height: '100%',
     backgroundColor: color,
@@ -29,7 +29,7 @@ export const PlayerFish: React.FC<FishProps> = ({ x, y, size, color, direction }
     animation: 'pulse 1.5s infinite alternate',
   };
 
-  const tailStyle = {
+  const tailStyle: React.CSSProperties = {
     position: 'absolute',
     right: `-${size/5}px`,
     top: '15%',
@@ -40,7 +40,7 @@ export const PlayerFish: React.FC<FishProps> = ({ x, y, size, color, direction }
     animation: 'tailWag 0.3s infinite alternate',
   };
 
-  const eyeStyle = {
+  const eyeStyle: React.CSSProperties = {
     position: 'absolute',
     left: `${size/5}px`,
     top: `${size/6}px`,
@@ -53,14 +53,14 @@ export const PlayerFish: React.FC<FishProps> = ({ x, y, size, color, direction }
     alignItems: 'center',
   };
 
-  const pupilStyle = {
+  const pupilStyle: React.CSSProperties = {
     width: '50%',
     height: '50%',
     backgroundColor: 'black',
     borderRadius: '50%',
   };
 
-  const topFinStyle = {
+  const topFinStyle: React.CSSProperties = {
     position: 'absolute',
     top: `-${size/6}px`,
     left: `${size/3}px`,
@@ -71,7 +71,7 @@ export const PlayerFish: React.FC<FishProps> = ({ x, y, size, color, direction }
     opacity: 0.8,
   };
 
-  const sideFinStyle = {
+  const sideFinStyle: React.CSSProperties = {
     position: 'absolute',
     top: '40%',
     left: `${size/3}px`,

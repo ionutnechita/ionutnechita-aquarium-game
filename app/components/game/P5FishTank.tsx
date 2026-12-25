@@ -1,6 +1,6 @@
 "use client";
 import React, { useRef, useEffect, useState } from 'react';
-import { FishProps } from '@/lib/types';
+import { FishProps } from '@/app/lib/types';
 import { initializeSketch } from './sketch-initializer';
 
 interface P5FishTankProps {

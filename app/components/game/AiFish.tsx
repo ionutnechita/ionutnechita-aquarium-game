@@ -1,6 +1,6 @@
 "use client"
 import React from 'react';
-import { FishProps } from '@/lib/types';
+import { FishProps } from '@/app/lib/types';
 
 export const AiFish: React.FC<FishProps> = ({ x, y, size, color, direction }) => {
   // Calculăm unghiul de rotație în grade
@@ -8,7 +8,7 @@ export const AiFish: React.FC<FishProps> = ({ x, y, size, color, direction }) =>
     (direction > Math.PI / 2 && direction < 3 * Math.PI / 2 ? 180 : 0);
 
   // Definim toate stilurile calculate în JavaScript înainte de a le folosi în JSX
-  const fishStyle = {
+  const fishStyle: React.CSSProperties = {
     position: 'absolute',
     left: `${x - size/2}px`,
     top: `${y - size/4}px`,
@@ -18,7 +18,7 @@ export const AiFish: React.FC<FishProps> = ({ x, y, size, color, direction }) =>
     transition: 'transform 0.1s ease-out',
   };
 
-  const bodyStyle = {
+  const bodyStyle: React.CSSProperties = {
     width: '100%',
     height: '100%',
     backgroundColor: color,
@@ -26,7 +26,7 @@ export const AiFish: React.FC<FishProps> = ({ x, y, size, color, direction }) =>
     position: 'relative',
   };
 
-  const tailStyle = {
+  const tailStyle: React.CSSProperties = {
     position: 'absolute',
     right: `-${size/5}px`,
     top: '15%',
@@ -36,7 +36,7 @@ export const AiFish: React.FC<FishProps> = ({ x, y, size, color, direction }) =>
     clipPath: 'polygon(0 0, 0 100%, 100% 50%)',
   };
 
-  const eyeStyle = {
+  const eyeStyle: React.CSSProperties = {
     position: 'absolute',
     left: `${size/5}px`,
     top: `${size/6}px`,
@@ -46,7 +46,7 @@ export const AiFish: React.FC<FishProps> = ({ x, y, size, color, direction }) =>
     borderRadius: '50%',
   };
 
-  const pupilStyle = {
+  const pupilStyle: React.CSSProperties = {
     position: 'absolute',
     top: '25%',
     left: '25%',
@@ -56,7 +56,7 @@ export const AiFish: React.FC<FishProps> = ({ x, y, size, color, direction }) =>
     borderRadius: '50%',
   };
 
-  const topFinStyle = {
+  const topFinStyle: React.CSSProperties = {
     position: 'absolute',
     bottom: '60%',
     left: '40%',
@@ -67,7 +67,7 @@ export const AiFish: React.FC<FishProps> = ({ x, y, size, color, direction }) =>
     clipPath: 'polygon(0 100%, 100% 100%, 50% 0)',
   };
 
-  const sideFinStyle = {
+  const sideFinStyle: React.CSSProperties = {
     position: 'absolute',
     top: '60%',
     left: '30%',

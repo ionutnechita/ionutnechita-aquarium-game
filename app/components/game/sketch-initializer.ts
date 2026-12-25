@@ -1,4 +1,4 @@
-import { FishProps } from '@/lib/types';
+import { FishProps } from '@/app/lib/types';
 import { createSketch2D } from './renderers/sketch2D';
 
 export const initializeSketch = (

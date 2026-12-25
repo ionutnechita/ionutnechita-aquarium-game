@@ -1,7 +1,7 @@
 "use client"
 // /components/game/useGameState.ts
 import { useState, useEffect, useCallback } from 'react';
-import { FishProps, GameState } from '@/lib/types';
+import { FishProps, GameState } from '@/app/lib/types';
 import { getRandomPosition, getRandomColor, getRandomSize, getRandomSpeed, getRandomDirection, calculateDistance, canEat } from '@/app/lib/utils';
 import { useSound } from './useSound';
 
@@ -95,8 +95,8 @@ export const useGameState = (containerWidth: number, containerHeight: number) =>
       // Actualizăm poziția peștilor AI
       const updatedAiFishes = prevState.aiFishes.map(fish => {
         // Calculăm noua poziție
-        let newX = fish.x + Math.cos(fish.direction) * fish.speed;
-        let newY = fish.y + Math.sin(fish.direction) * fish.speed;
+        let newX = fish.x + Math.cos(fish.direction) * (fish.speed ?? 0);
+        let newY = fish.y + Math.sin(fish.direction) * (fish.speed ?? 0);
         let newDirection = fish.direction;
 
         // Verificăm coliziunea cu marginile și schimbăm direcția dacă e necesar

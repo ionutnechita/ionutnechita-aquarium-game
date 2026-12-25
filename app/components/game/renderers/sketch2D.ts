@@ -1,4 +1,4 @@
-import { FishProps } from '@/lib/types';
+import { FishProps } from '@/app/lib/types';
 
 export const createSketch2D = (p: any, width: number, height: number, bubbles: any[]) => {
   // Funcții de desenare pentru modul 2D

@@ -7,7 +7,7 @@ export interface GameState {
 }
 
 export interface FishProps {
-  id?: string;
+  id?: string | number;
   x: number;
   y: number;
   size: number;
