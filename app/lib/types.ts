@@ -21,21 +21,6 @@ export interface FishProps {
 export interface BubbleProps {
   x: number;
   y: number;
-  z?: number;
   size: number;
   speed: number;
-}
-
-export interface P5SketchProps {
-  width: number;
-  height: number;
-  use3D?: boolean;
-}
-
-export interface SketchRenderer {
-  drawScene: (playerFish: FishProps, aiFishes: FishProps[]) => void;
-  drawBackground: () => void;
-  drawFish: (fish: FishProps, isPlayer: boolean) => void;
-  drawBubbles: () => void;
-  drawWaterSurface: () => void;
 }
