@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Acvariu Interactiv (aquarium-game)
 
-## Getting Started
+A small browser game: you steer a fish around an aquarium, eat the fish that
+are smaller than you to grow, and avoid the bigger ones. Eat all 30 fish to
+win. The UI text is in Romanian.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19, p5.js and Tailwind CSS 3. The
+game runs entirely in the browser; there is no backend and no environment
+variables are needed.
+
+## How it plays
+
+- Move the mouse (or drag a finger) inside the tank to steer your fish.
+- A fish can eat another one only if it is more than 20% bigger.
+- Every fish you eat adds 1 to the score and grows you by 10% of its size.
+- Touching a fish that can eat you ends the game.
+- The button in the bottom-right corner of the tank switches between the
+  p5.js canvas renderer ("grafică avansată") and a plain DOM/CSS renderer
+  ("grafică simplă").
+
+## Requirements
+
+- Node.js 22.12 or newer (Next.js itself runs on 20.9+, but the test runner
+  needs 22.12+)
+- npm
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command         | What it does                                 |
+| --------------- | -------------------------------------------- |
+| `npm run dev`   | Start the development server (Turbopack)     |
+| `npm run build` | Create a production build                    |
+| `npm start`     | Serve the production build                   |
+| `npm run lint`  | Run ESLint                                   |
+| `npm test`      | Run the unit tests (vitest)                  |
+| `npx tsc --noEmit` | Type-check the project                    |
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+  page.tsx, layout.tsx        Page shell
+  lib/game.ts                 Game rules as pure functions (spawn, move, eat, game over)
+  lib/utils.ts                Distance, size and orientation helpers
+  lib/*.test.ts               Unit tests for the rules
+  components/game/
+    FishTank.tsx              Tank container: input handling, game loop, dialogs
+    useGameState.ts           React hook around lib/game.ts
+    P5FishTank.tsx            Loads p5.js on the client and feeds it the game state
+    sketch-initializer.ts     p5 sketch setup
+    renderers/sketch2D.ts     p5 drawing code
+    AquariumBackground.tsx, PlayerFish.tsx, AiFish.tsx   DOM/CSS renderer
+    useSound.ts               Sound hooks (placeholders, no audio yet)
+  components/ui/              shadcn/ui primitives (button, card, dialog)
+public/manifest.json          Web app manifest
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Known limitations
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Sound effects are not implemented; `useSound` only logs to the console.
+- The web manifest is present, but there is no service worker and no
+  dedicated app icons, so the app is not installable as a PWA yet.
