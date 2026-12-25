@@ -88,9 +88,6 @@ export const FishTank: React.FC = () => {
     const x = touch.clientX - rect.left;
     const y = touch.clientY - rect.top;
     movePlayerFish(x, y);
-
-    // Prevenim comportamentul implicit pentru a evita scrollul paginii
-    event.preventDefault();
   };
 
   const startGame = () => {
@@ -110,7 +107,7 @@ export const FishTank: React.FC = () => {
     <div className="relative w-full h-full">
       <div
         ref={containerRef}
-        className="relative w-full h-[80vh] bg-blue-900 overflow-hidden cursor-none rounded-lg shadow-lg"
+        className="relative w-full h-[80vh] bg-blue-900 overflow-hidden cursor-none touch-none rounded-lg shadow-lg"
         onMouseMove={handleMouseMove}
         onTouchMove={handleTouchMove}
       >
