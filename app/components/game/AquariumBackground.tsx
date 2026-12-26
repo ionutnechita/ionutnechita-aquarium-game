@@ -1,6 +1,7 @@
 "use client"
 // /components/game/AquariumBackground.tsx
 import React, { useEffect, useMemo, useState } from 'react';
+import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 interface Bubble {
   id: number;
@@ -78,11 +79,14 @@ export const AquariumBackground: React.FC<AquariumBackgroundProps> = ({ width, h
     return { bubbles, plants, gravel };
   }, [width, height]);
 
-  // Animăm bulele
+  // Animăm bulele, dacă utilizatorul nu a cerut mai puțină mișcare pe ecran
+  const reducedMotion = usePrefersReducedMotion();
   useEffect(() => {
+    if (reducedMotion) return;
+
     const interval = setInterval(() => setTick(prevTick => prevTick + 1), 50);
     return () => clearInterval(interval);
-  }, []);
+  }, [reducedMotion]);
 
   // Bulele urcă de sub acvariu până deasupra lui, apoi o iau de la capăt
   const bubbleTravel = height + BUBBLE_START_MARGIN + BUBBLE_END_MARGIN;

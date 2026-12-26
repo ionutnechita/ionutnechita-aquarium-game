@@ -1,6 +1,7 @@
 import type p5 from 'p5';
 import { BubbleProps, FishProps } from '@/app/lib/types';
 import { createSketch2D } from './renderers/sketch2D';
+import { REDUCED_MOTION_QUERY } from './usePrefersReducedMotion';
 
 // Instanța p5 extinsă cu metodele prin care React trimite starea jocului
 export interface FishTankSketch extends p5 {
@@ -88,9 +89,12 @@ export const createFishTankSketch = (
       currentAiFishes = newAiFishes;
     };
 
+    // Întrebat la fiecare cadru, ca o schimbare a setării să se vadă pe loc
+    const reducedMotion = window.matchMedia(REDUCED_MOTION_QUERY);
+
     p.draw = () => {
       // Folosim funcțiile din modulul sketch2D
-      const sketch2D = createSketch2D(p, currentWidth, currentHeight, bubbles);
+      const sketch2D = createSketch2D(p, currentWidth, currentHeight, bubbles, !reducedMotion.matches);
       sketch2D.drawScene(currentPlayerFish, currentAiFishes);
     };
   };

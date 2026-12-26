@@ -2,7 +2,20 @@ import type p5 from 'p5';
 import { BubbleProps, FishProps } from '@/app/lib/types';
 import { isFacingLeft } from '@/app/lib/utils';
 
-export const createSketch2D = (p: p5, width: number, height: number, bubbles: BubbleProps[]) => {
+// `animateScenery` spune dacă decorul se mișcă: razele de lumină, plantele,
+// bulele, valurile, coada peștilor și strălucirea jucătorului. Cu mișcarea
+// redusă cerută de utilizator rămân nemișcate; peștii înoată în continuare,
+// fiindcă asta este jocul.
+export const createSketch2D = (
+  p: p5,
+  width: number,
+  height: number,
+  bubbles: BubbleProps[],
+  animateScenery = true
+) => {
+  // Timpul după care se mișcă decorul; stă pe loc când mișcarea e redusă
+  const frame = animateScenery ? p.frameCount : 0;
+
   // Funcții de desenare pentru modul 2D
   
   const drawBackground = () => {
@@ -21,12 +34,12 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
     // Raze de lumină - mai puține și mai transparente
     p.fill(210, 10, 100, 3);
     for (let i = 0; i < 6; i++) {
-      const x = width * (i / 6 + p.sin(p.frameCount * 0.005 + i) * 0.03);
+      const x = width * (i / 6 + p.sin(frame * 0.005 + i) * 0.03);
       p.beginShape();
       p.vertex(x - 20, 0);
       p.vertex(x + 20, 0);
-      p.vertex(x + 80 + p.sin(p.frameCount * 0.002) * 30, height);
-      p.vertex(x - 80 + p.sin(p.frameCount * 0.002) * 30, height);
+      p.vertex(x + 80 + p.sin(frame * 0.002) * 30, height);
+      p.vertex(x - 80 + p.sin(frame * 0.002) * 30, height);
       p.endShape(p.CLOSE);
     }
 
@@ -69,16 +82,16 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
     p.fill(stemColor);
 
     // Tulpina cu mișcare
-    const waveAmount = p.sin(p.frameCount * 0.03) * 8;
+    const waveAmount = p.sin(frame * 0.03) * 8;
     p.beginShape();
     for (let y = 0; y < plantHeight; y += 10) {
-      const xOffset = p.sin((y / plantHeight) * p.PI + p.frameCount * 0.02) * 8 + waveAmount;
+      const xOffset = p.sin((y / plantHeight) * p.PI + frame * 0.02) * 8 + waveAmount;
       p.curveVertex(x + xOffset, bottom - y);
     }
     p.curveVertex(x + waveAmount, bottom - plantHeight - 10);
     p.curveVertex(x - 5 + waveAmount, bottom - plantHeight);
     for (let y = plantHeight; y > 0; y -= 10) {
-      const xOffset = p.sin((y / plantHeight) * p.PI + p.frameCount * 0.02) * 8 + waveAmount;
+      const xOffset = p.sin((y / plantHeight) * p.PI + frame * 0.02) * 8 + waveAmount;
       p.curveVertex(x - stemWidth + xOffset, bottom - y);
     }
     p.endShape(p.CLOSE);
@@ -88,7 +101,7 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
     for (let i = 1; i < 4; i++) {
       const leafY = bottom - (plantHeight * i / 4);
       const leafSize = (plantHeight / 4) * 0.8;
-      const waveOffset = p.sin(p.frameCount * 0.03 + i) * 4;
+      const waveOffset = p.sin(frame * 0.03 + i) * 4;
 
       // Frunză stânga
       p.beginShape();
@@ -115,11 +128,13 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
   const drawBubbles = () => {
     // Actualizăm și desenăm bulele
     bubbles.forEach((bubble, index) => {
-      // Mișcăm bulele în sus
-      bubble.y -= bubble.speed;
+      if (animateScenery) {
+        // Mișcăm bulele în sus
+        bubble.y -= bubble.speed;
 
-      // Adăugăm mișcare laterală ușoară
-      bubble.x += p.sin(p.frameCount * 0.1 + index) * 0.3;
+        // Adăugăm mișcare laterală ușoară
+        bubble.x += p.sin(frame * 0.1 + index) * 0.3;
+      }
 
       // Verificăm dacă bula este în limitele canvas-ului
       if (bubble.x >= 0 && bubble.x <= width && bubble.y >= 0 && bubble.y <= height) {
@@ -148,7 +163,7 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
       p.beginShape();
       for (let x = 0; x <= width; x += 30) {
         const waveHeight = 3 + i * 2;
-        const y = waveHeight * p.sin(x * 0.01 + p.frameCount * 0.03 + i);
+        const y = waveHeight * p.sin(x * 0.01 + frame * 0.03 + i);
         p.curveVertex(x, y);
       }
       p.vertex(width, 0);
@@ -191,7 +206,7 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
     const fishHeight = fish.size * 0.6;
 
     // Mișcarea cozii
-    const tailWag = p.sin(p.frameCount * 0.2) * 0.2;
+    const tailWag = p.sin(frame * 0.2) * 0.2;
 
     // Corpul peștelui
     p.noStroke();
@@ -249,7 +264,7 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
     // Efecte speciale pentru peștele jucător
     if (isPlayer) {
       // Contur strălucitor
-      const glowIntensity = 60 + p.sin(p.frameCount * 0.1) * 20;
+      const glowIntensity = 60 + p.sin(frame * 0.1) * 20;
       p.stroke(60, 100, 100, glowIntensity);
       p.strokeWeight(2);
       p.noFill();
@@ -260,10 +275,10 @@ export const createSketch2D = (p: p5, width: number, height: number, bubbles: Bu
       for (let i = 0; i < 5; i++) {
         const particleSize = (5 - i) * 0.8;
         const distance = (i + 1) * 8;
-        const xOffset = p.sin(p.frameCount * 0.1 + i) * 3;
+        const xOffset = p.sin(frame * 0.1 + i) * 3;
         p.fill(0, 0, 100, 40 - i * 8);
         p.ellipse(-fishLength * 0.6 - distance + xOffset,
-          p.sin(p.frameCount * 0.2 + i) * 5,
+          p.sin(frame * 0.2 + i) * 5,
           particleSize, particleSize);
       }
     }
