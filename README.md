@@ -16,6 +16,10 @@ variables are needed.
 - A fish can eat another one only if it is more than 20% bigger.
 - Every fish you eat adds 1 to the score and grows you by 10% of its size.
 - Touching a fish that can eat you ends the game.
+- The game stands still while the start or the help dialog is open and while
+  the page is hidden (another tab, a minimised window).
+- With "reduce motion" set in the operating system the scenery stops moving
+  and dialogs appear without animation; the fish still swim.
 - The button in the bottom-right corner of the tank switches between the
   p5.js canvas renderer ("grafică avansată") and a plain DOM/CSS renderer
   ("grafică simplă").
@@ -61,6 +65,7 @@ app/
     sketch-initializer.ts     p5 sketch setup
     renderers/sketch2D.ts     p5 drawing code
     AquariumBackground.tsx, PlayerFish.tsx, AiFish.tsx   DOM/CSS renderer
+    usePageHidden.ts, usePrefersReducedMotion.ts   Browser state the game reacts to
     useSound.ts               Sound hooks (placeholders, no audio yet)
   components/ui/              shadcn/ui primitives (button, card, dialog)
 public/manifest.json          Web app manifest
@@ -68,6 +73,8 @@ public/manifest.json          Web app manifest
 
 ## Known limitations
 
+- The fish is steered with a mouse or a finger only; the game cannot be
+  played from the keyboard. The dialogs and buttons can.
 - Sound effects are not implemented; `useSound` only logs to the console.
 - The web manifest is present, but there is no service worker and no
   dedicated app icons, so the app is not installable as a PWA yet.
