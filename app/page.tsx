@@ -20,7 +20,7 @@ export default function Home() {
           <div className="text-sm text-muted-foreground">
             <p>Instrucțiuni:</p>
             <ul className="list-disc pl-5 mt-2">
-              <li>Mișcă mouse-ul pentru a controla peștele tău</li>
+              <li>Mișcă mouse-ul sau glisează cu degetul pentru a controla peștele tău</li>
               <li>Mănâncă pești mai mici pentru a crește</li>
               <li>Evită peștii mai mari - te vor mânca!</li>
               <li>Scopul este să mănânci toți peștii din acvariu</li>

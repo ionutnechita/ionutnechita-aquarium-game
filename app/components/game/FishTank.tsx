@@ -206,7 +206,7 @@ export const FishTank: React.FC = () => {
           <div className="py-4">
             <h3 className="font-medium mb-2">Cum se joacă:</h3>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Mișcă mouse-ul pentru a controla peștele tău</li>
+              <li>Mișcă mouse-ul sau glisează cu degetul pentru a controla peștele tău</li>
               <li>Mănâncă pești mai mici pentru a crește</li>
               <li>Evită peștii mai mari - te pot mânca!</li>
               <li>Scopul este să mănânci toți cei 30 de pești</li>
@@ -226,7 +226,7 @@ export const FishTank: React.FC = () => {
           </DialogHeader>
           <div className="py-4">
             <ul className="list-disc pl-5 space-y-2">
-              <li><strong>Mișcare:</strong> Deplasează mouse-ul în acvariu pentru a controla peștele tău</li>
+              <li><strong>Mișcare:</strong> Deplasează mouse-ul sau glisează cu degetul în acvariu; peștele tău înoată spre acel punct</li>
               <li><strong>Creștere:</strong> Mănâncă pești mai mici pentru a crește în dimensiune</li>
               <li><strong>Pericol:</strong> Evită peștii mai mari care te pot mânca</li>
               <li><strong>Scopul jocului:</strong> Mănâncă toți cei 30 de pești pentru a câștiga</li>
@@ -244,7 +244,7 @@ export const FishTank: React.FC = () => {
         <p className="text-lg">
           {showStartDialog ?
             "Apasă butonul \"Începe jocul\" pentru a începe" :
-            "Mișcă mouse-ul pentru a controla peștele. Mănâncă pești mai mici pentru a crește."
+            "Mișcă mouse-ul sau glisează cu degetul pentru a controla peștele. Mănâncă pești mai mici pentru a crește."
           }
         </p>
       </div>
