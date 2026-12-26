@@ -19,6 +19,7 @@ import {
 
 export const FishTank: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const helpButtonRef = useRef<HTMLButtonElement>(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
   const { gameState, movePlayerFish, updateGame, resetGame } = useGameState(dimensions.width, dimensions.height);
   const [showStartDialog, setShowStartDialog] = useState(true);
@@ -153,13 +154,23 @@ export const FishTank: React.FC = () => {
 
         {/* Overlay game over */}
         {gameState.gameOver && !showStartDialog && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-70 z-20">
-            <h2 className="text-4xl font-bold text-white mb-4">
+          <div
+            role="alertdialog"
+            aria-labelledby="game-over-title"
+            aria-describedby="game-over-result"
+            className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-70 z-20"
+          >
+            <h2 id="game-over-title" className="text-4xl font-bold text-white mb-4">
               {gameState.aiFishes.length === 0 ? 'Ai câștigat!' : 'Game Over'}
             </h2>
-            <p className="text-xl text-white mb-2">Scor: {gameState.score}</p>
-            <p className="text-lg text-white mb-6">Mărime finală: {Math.round(gameState.playerFish.size)}</p>
+            <div id="game-over-result" className="text-center">
+              <p className="text-xl text-white mb-2">Scor: {gameState.score}</p>
+              <p className="text-lg text-white mb-6">Mărime finală: {Math.round(gameState.playerFish.size)}</p>
+            </div>
+            {/* Primește focusul la apariție: sfârșitul jocului este anunțat și
+                cititoarelor de ecran, iar Enter sau Space pornesc un joc nou */}
             <Button
+              autoFocus
               className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded"
               onClick={restartGame}
             >
@@ -180,6 +191,7 @@ export const FishTank: React.FC = () => {
         {/* Butoane de ajutor, toggle și muzică */}
         <div className="absolute bottom-4 right-4 flex space-x-2 z-10">
           <Button
+            ref={helpButtonRef}
             variant="outline"
             size="sm"
             className="bg-black bg-opacity-50 text-white border-white"
@@ -227,7 +239,15 @@ export const FishTank: React.FC = () => {
 
       {/* Dialog tutorial */}
       <Dialog open={showTutorial} onOpenChange={setShowTutorial}>
-        <DialogContent className="sm:max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto">
+        {/* Dialogul nu are un „trigger” Radix, așa că la închidere focusul
+            s-ar pierde pe <body>; îl dăm înapoi butonului care l-a deschis */}
+        <DialogContent
+          className="sm:max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            helpButtonRef.current?.focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>Cum se joacă</DialogTitle>
           </DialogHeader>
