@@ -28,20 +28,27 @@ export const FishTank: React.FC = () => {
   const pageHidden = usePageHidden();
   const paused = isGamePaused({ start: showStartDialog, help: showTutorial, pageHidden });
 
+  // Acvariul are mărimea containerului său, care se poate schimba și fără ca
+  // fereastra să-și schimbe mărimea (apare o bară de derulare, se schimbă
+  // așezarea paginii), așa că urmărim containerul, nu fereastra
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
     const updateDimensions = () => {
-      if (containerRef.current) {
-        const { width, height } = containerRef.current.getBoundingClientRect();
-        setDimensions({ width, height });
-      }
+      const { width, height } = container.getBoundingClientRect();
+      // Un container ascuns nu are mărime: păstrăm ultima cunoscută
+      if (width === 0 || height === 0) return;
+      setDimensions(previous =>
+        previous.width === width && previous.height === height ? previous : { width, height }
+      );
     };
 
     updateDimensions();
-    window.addEventListener('resize', updateDimensions);
+    const observer = new ResizeObserver(updateDimensions);
+    observer.observe(container);
 
-    return () => {
-      window.removeEventListener('resize', updateDimensions);
-    };
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
