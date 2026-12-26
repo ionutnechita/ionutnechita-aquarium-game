@@ -296,13 +296,19 @@ describe('stepGame', () => {
 });
 
 describe('isGamePaused', () => {
-  it('runs only while no dialog is open', () => {
-    expect(isGamePaused({ start: false, help: false })).toBe(false);
+  const playing = { start: false, help: false, pageHidden: false };
+
+  it('runs only while no dialog is open and the page can be seen', () => {
+    expect(isGamePaused(playing)).toBe(false);
   });
 
   it('stands still behind the start dialog and behind the help dialog', () => {
-    expect(isGamePaused({ start: true, help: false })).toBe(true);
-    expect(isGamePaused({ start: false, help: true })).toBe(true);
-    expect(isGamePaused({ start: true, help: true })).toBe(true);
+    expect(isGamePaused({ ...playing, start: true })).toBe(true);
+    expect(isGamePaused({ ...playing, help: true })).toBe(true);
+    expect(isGamePaused({ ...playing, start: true, help: true })).toBe(true);
+  });
+
+  it('stands still while the page is hidden, in another tab or behind a minimised window', () => {
+    expect(isGamePaused({ ...playing, pageHidden: true })).toBe(true);
   });
 });

@@ -71,10 +71,13 @@ export function createInitialGameState(width: number, height: number): GameState
 
 // Jocul stă pe loc cât timp e deschis un dialog, cel de start sau cel de
 // ajutor: altfel peștii ar înota mai departe în spatele lui și jucătorul ar
-// putea fi mâncat în timp ce citește. Jocul avansează cadru cu cadru, nu după
-// ceas, așa că la închiderea dialogului continuă exact de unde a rămas.
-export function isGamePaused(openDialogs: { start: boolean; help: boolean }): boolean {
-  return openDialogs.start || openDialogs.help;
+// putea fi mâncat în timp ce citește. La fel cât timp pagina nu se vede (alt
+// tab, fereastră minimizată): browserul rărește cronometrele unei pagini
+// ascunse, dar nu le oprește, deci jocul ar merge mai departe nevăzut. Jocul
+// avansează cadru cu cadru, nu după ceas, așa că apoi continuă exact de unde
+// a rămas.
+export function isGamePaused(state: { start: boolean; help: boolean; pageHidden: boolean }): boolean {
+  return state.start || state.help || state.pageHidden;
 }
 
 // Stabilește punctul spre care înoată jucătorul. Peștele nu sare acolo: se

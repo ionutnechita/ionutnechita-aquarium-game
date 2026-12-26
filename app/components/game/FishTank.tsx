@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import { useGameState } from './useGameState';
+import { usePageHidden } from './usePageHidden';
 import { isGamePaused } from '@/app/lib/game';
 import { P5FishTank } from './P5FishTank';
 import { PlayerFish } from './PlayerFish';
@@ -23,7 +24,8 @@ export const FishTank: React.FC = () => {
   const [showStartDialog, setShowStartDialog] = useState(true);
   const [showTutorial, setShowTutorial] = useState(false);
   const [useP5Rendering, setUseP5Rendering] = useState(true);
-  const paused = isGamePaused({ start: showStartDialog, help: showTutorial });
+  const pageHidden = usePageHidden();
+  const paused = isGamePaused({ start: showStartDialog, help: showTutorial, pageHidden });
 
   useEffect(() => {
     const updateDimensions = () => {
