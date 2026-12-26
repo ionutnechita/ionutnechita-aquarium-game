@@ -197,7 +197,10 @@ export const FishTank: React.FC = () => {
       </div>
 
       {/* Dialog de start */}
-      <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
+      {/* Oricum ar fi închis (buton, Escape, X, clic alături), jocul începe
+          la fel: cu pești așezați în acvariul de pe ecran, nu în cel de 800x600
+          presupus înainte ca pagina să-i afle mărimea */}
+      <Dialog open={showStartDialog} onOpenChange={(open) => { if (!open) startGame(); }}>
         <DialogContent className="sm:max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Bine ai venit la Acvariul Interactiv!</DialogTitle>
