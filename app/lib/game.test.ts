@@ -4,6 +4,7 @@ import {
   PLAYER_START_SIZE,
   SAFE_SPAWN_DISTANCE,
   createInitialGameState,
+  isGamePaused,
   isTouching,
   moveAiFish,
   movePlayerTowardsTarget,
@@ -279,5 +280,17 @@ describe('stepGame', () => {
     const finished = { ...state(fish(), [fish({ speed: 2 })]), gameOver: true };
 
     expect(stepGame(finished, WIDTH, HEIGHT)).toBe(finished);
+  });
+});
+
+describe('isGamePaused', () => {
+  it('runs only while no dialog is open', () => {
+    expect(isGamePaused({ start: false, help: false })).toBe(false);
+  });
+
+  it('stands still behind the start dialog and behind the help dialog', () => {
+    expect(isGamePaused({ start: true, help: false })).toBe(true);
+    expect(isGamePaused({ start: false, help: true })).toBe(true);
+    expect(isGamePaused({ start: true, help: true })).toBe(true);
   });
 });

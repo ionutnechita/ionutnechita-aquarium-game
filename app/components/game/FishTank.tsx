@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import { useGameState } from './useGameState';
+import { isGamePaused } from '@/app/lib/game';
 import { P5FishTank } from './P5FishTank';
 import { PlayerFish } from './PlayerFish';
 import { AiFish } from './AiFish';
@@ -22,6 +23,7 @@ export const FishTank: React.FC = () => {
   const [showStartDialog, setShowStartDialog] = useState(true);
   const [showTutorial, setShowTutorial] = useState(false);
   const [useP5Rendering, setUseP5Rendering] = useState(true);
+  const paused = isGamePaused({ start: showStartDialog, help: showTutorial });
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -40,14 +42,14 @@ export const FishTank: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (showStartDialog) return;
+    if (paused) return;
 
     // updateGame se schimbă odată cu dimensiunile acvariului, așa că bucla
     // trebuie repornită pentru ca peștii să folosească marginile actuale
     const gameLoop = setInterval(updateGame, 1000 / 60); // 60 FPS
 
     return () => clearInterval(gameLoop);
-  }, [showStartDialog, updateGame]);
+  }, [paused, updateGame]);
 
   const mouseMoveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastMousePosRef = useRef({ x: 0, y: 0 });
@@ -57,7 +59,7 @@ export const FishTank: React.FC = () => {
   const lastTouchTimeRef = useRef(Number.NEGATIVE_INFINITY);
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (gameState.gameOver || showStartDialog) return;
+    if (gameState.gameOver || paused) return;
     if (e.timeStamp - lastTouchTimeRef.current < 800) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
@@ -88,7 +90,7 @@ export const FishTank: React.FC = () => {
   // Folosit și la atingere, și la glisare: peștele înoată spre deget
   const handleTouch = (event: React.TouchEvent) => {
     lastTouchTimeRef.current = event.timeStamp;
-    if (gameState.gameOver || showStartDialog) return;
+    if (gameState.gameOver || paused) return;
 
     // Butoanele din acvariu se apasă, nu dau peștelui o direcție
     if (event.target instanceof Element && event.target.closest('button')) return;

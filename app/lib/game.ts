@@ -69,6 +69,14 @@ export function createInitialGameState(width: number, height: number): GameState
   };
 }
 
+// Jocul stă pe loc cât timp e deschis un dialog, cel de start sau cel de
+// ajutor: altfel peștii ar înota mai departe în spatele lui și jucătorul ar
+// putea fi mâncat în timp ce citește. Jocul avansează cadru cu cadru, nu după
+// ceas, așa că la închiderea dialogului continuă exact de unde a rămas.
+export function isGamePaused(openDialogs: { start: boolean; help: boolean }): boolean {
+  return openDialogs.start || openDialogs.help;
+}
+
 // Stabilește punctul spre care înoată jucătorul. Peștele nu sare acolo: se
 // apropie cadru cu cadru în stepGame, cu viteza lui. Altfel prima atingere pe
 // ecran l-ar muta instantaneu oriunde, de obicei peste un pește mai mare.
