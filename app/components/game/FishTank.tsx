@@ -196,7 +196,7 @@ export const FishTank: React.FC = () => {
 
       {/* Dialog de start */}
       <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Bine ai venit la Acvariul Interactiv!</DialogTitle>
             <DialogDescription>
@@ -220,7 +220,7 @@ export const FishTank: React.FC = () => {
 
       {/* Dialog tutorial */}
       <Dialog open={showTutorial} onOpenChange={setShowTutorial}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[calc(100dvh-1rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Cum se joacă</DialogTitle>
           </DialogHeader>
