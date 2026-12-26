@@ -250,6 +250,7 @@ export const FishTank: React.FC = () => {
         >
           <DialogHeader>
             <DialogTitle>Cum se joacă</DialogTitle>
+            <DialogDescription>Regulile jocului și comenzile lui.</DialogDescription>
           </DialogHeader>
           <div className="py-4">
             <ul className="list-disc pl-5 space-y-2">

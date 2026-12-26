@@ -53,6 +53,8 @@ export const P5FishTank: React.FC<P5FishTankProps> = ({ width, height, playerFis
   return (
     <div
       ref={containerRef}
+      role="img"
+      aria-label="Acvariul: peștele tău și ceilalți pești"
       className="w-full h-full"
       style={{ position: 'relative' }}
     />
