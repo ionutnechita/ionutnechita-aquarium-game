@@ -52,8 +52,13 @@ export const FishTank: React.FC = () => {
   const mouseMoveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastMousePosRef = useRef({ x: 0, y: 0 });
 
+  // După o atingere browserul trimite și evenimente de mouse „de compatibilitate”
+  // în același punct; le ignorăm, altfel apăsarea unui buton ar da peștelui o direcție
+  const lastTouchTimeRef = useRef(Number.NEGATIVE_INFINITY);
+
   const handleMouseMove = (e: React.MouseEvent) => {
     if (gameState.gameOver || showStartDialog) return;
+    if (e.timeStamp - lastTouchTimeRef.current < 800) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -82,7 +87,11 @@ export const FishTank: React.FC = () => {
 
   // Folosit și la atingere, și la glisare: peștele înoată spre deget
   const handleTouch = (event: React.TouchEvent) => {
+    lastTouchTimeRef.current = event.timeStamp;
     if (gameState.gameOver || showStartDialog) return;
+
+    // Butoanele din acvariu se apasă, nu dau peștelui o direcție
+    if (event.target instanceof Element && event.target.closest('button')) return;
 
     const touch = event.touches[0];
     if (!touch) return;
@@ -113,6 +122,7 @@ export const FishTank: React.FC = () => {
         onMouseMove={handleMouseMove}
         onTouchStart={handleTouch}
         onTouchMove={handleTouch}
+        onTouchEnd={(event) => { lastTouchTimeRef.current = event.timeStamp; }}
       >
         {/* Folosim P5FishTank pentru rendering */}
         {useP5Rendering ? (
