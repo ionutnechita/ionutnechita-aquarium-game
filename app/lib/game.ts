@@ -99,6 +99,15 @@ export function movePlayerTowardsTarget(
   width: number,
   height: number
 ): FishProps {
+  // Acvariul se poate micșora în timpul jocului (fereastră redimensionată,
+  // telefon rotit): un pește rămas în afara lui este adus înapoi la margine,
+  // chiar dacă nu are încă o țintă, altfel ar rămâne acolo, nevăzut
+  const x = Math.max(0, Math.min(width, player.x));
+  const y = Math.max(0, Math.min(height, player.y));
+  if (x !== player.x || y !== player.y) {
+    player = { ...player, x, y };
+  }
+
   if (!target) return player;
 
   const dx = Math.max(0, Math.min(width, target.x)) - player.x;

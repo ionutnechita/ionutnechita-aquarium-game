@@ -276,6 +276,18 @@ describe('stepGame', () => {
     expect(current.aiFishes.map(f => f.id)).toEqual([2]);
   });
 
+  it('brings the player back inside a tank that became smaller, even with nowhere to swim to', () => {
+    freezeRandom();
+    // Turning a phone or resizing the window: the fish was at a spot that no longer exists
+    const stranded = state(fish({ id: 0, x: 700, y: 500 }), [fish({ id: 1, x: 10, y: 10, size: 5 })]);
+
+    const next = stepGame(stranded, 300, 200);
+
+    expect(next.playerFish.x).toBe(300);
+    expect(next.playerFish.y).toBe(200);
+    expect(stepGame(next, 300, 200).playerFish).toEqual(next.playerFish);
+  });
+
   it('does nothing once the game is over', () => {
     const finished = { ...state(fish(), [fish({ speed: 2 })]), gameOver: true };
 
