@@ -4,6 +4,9 @@ export interface GameState {
   aiFishes: FishProps[];
   score: number;
   gameOver: boolean;
+  // Punctul spre care înoată jucătorul (ultima poziție a mouse-ului sau a
+  // degetului); lipsește până la prima mișcare
+  playerTarget?: { x: number; y: number };
 }
 
 export interface FishProps {

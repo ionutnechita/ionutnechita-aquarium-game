@@ -6,7 +6,9 @@ import {
   createInitialGameState,
   isTouching,
   moveAiFish,
-  movePlayer,
+  movePlayerTowardsTarget,
+  PLAYER_MAX_SPEED,
+  setPlayerTarget,
   stepGame,
 } from './game';
 import { FishProps, GameState } from './types';
@@ -46,6 +48,9 @@ describe('createInitialGameState', () => {
     expect(initial.playerFish).toMatchObject({ x: WIDTH / 2, y: HEIGHT / 2, size: PLAYER_START_SIZE, isPlayer: true });
     expect(initial.score).toBe(0);
     expect(initial.gameOver).toBe(false);
+    // Nothing to swim to until the first mouse move or touch
+    expect(initial.playerTarget).toBeUndefined();
+    expect(stepGame(initial, WIDTH, HEIGHT).playerFish).toMatchObject({ x: WIDTH / 2, y: HEIGHT / 2 });
   });
 
   it('spawns every AI fish inside the tank with a unique id', () => {
@@ -80,20 +85,69 @@ describe('isTouching', () => {
   });
 });
 
-describe('movePlayer', () => {
-  it('moves the player and turns it towards the target', () => {
-    const before = state(fish({ x: 100, y: 100 }), []);
+describe('setPlayerTarget', () => {
+  it('remembers where the player should swim without moving the fish', () => {
+    const before = state(fish({ x: 100, y: 100, speed: PLAYER_MAX_SPEED }), []);
 
-    const after = movePlayer(before, 100, 150);
+    const after = setPlayerTarget(before, 300, 150);
 
-    expect(after.playerFish).toMatchObject({ x: 100, y: 150 });
-    expect(after.playerFish.direction).toBeCloseTo(Math.PI / 2);
+    expect(after.playerTarget).toEqual({ x: 300, y: 150 });
+    expect(after.playerFish).toBe(before.playerFish);
   });
 
-  it('ignores moves shorter than two pixels', () => {
-    const before = state(fish({ x: 100, y: 100 }), []);
+  it('ignores a pointer that moved less than a pixel', () => {
+    const before = setPlayerTarget(state(fish({ x: 100, y: 100 }), []), 300, 150);
 
-    expect(movePlayer(before, 101, 99)).toBe(before);
+    expect(setPlayerTarget(before, 300.5, 149.5)).toBe(before);
+    expect(setPlayerTarget(before, 301, 150)).not.toBe(before);
+  });
+});
+
+describe('movePlayerTowardsTarget', () => {
+  const player = fish({ x: 100, y: 100, speed: PLAYER_MAX_SPEED, direction: 1 });
+
+  it('stays put while there is no target', () => {
+    expect(movePlayerTowardsTarget(player, undefined, WIDTH, HEIGHT)).toBe(player);
+  });
+
+  it('swims one step of its speed towards the target and faces it', () => {
+    const moved = movePlayerTowardsTarget(player, { x: 100, y: 400 }, WIDTH, HEIGHT);
+
+    expect(moved.x).toBeCloseTo(100);
+    expect(moved.y).toBeCloseTo(100 + PLAYER_MAX_SPEED);
+    expect(moved.direction).toBeCloseTo(Math.PI / 2);
+  });
+
+  it('covers a diagonal at the same speed', () => {
+    const moved = movePlayerTowardsTarget(player, { x: 400, y: 500 }, WIDTH, HEIGHT);
+
+    expect(Math.hypot(moved.x - player.x, moved.y - player.y)).toBeCloseTo(PLAYER_MAX_SPEED);
+    expect(moved.direction).toBeCloseTo(Math.atan2(400, 300));
+  });
+
+  it('stops on the target instead of overshooting it', () => {
+    const moved = movePlayerTowardsTarget(player, { x: 103, y: 100 }, WIDTH, HEIGHT);
+
+    expect(moved).toMatchObject({ x: 103, y: 100 });
+    expect(movePlayerTowardsTarget(moved, { x: 103, y: 100 }, WIDTH, HEIGHT)).toBe(moved);
+  });
+
+  it('keeps its heading for the last pixel, so it does not twitch at the pointer', () => {
+    const moved = movePlayerTowardsTarget(player, { x: 99, y: 100 }, WIDTH, HEIGHT);
+
+    expect(moved.x).toBe(99);
+    expect(moved.direction).toBe(1);
+  });
+
+  it('never leaves the tank for a target outside it', () => {
+    let current = fish({ x: 10, y: 10, speed: PLAYER_MAX_SPEED });
+    for (let frame = 0; frame < 100; frame++) {
+      current = movePlayerTowardsTarget(current, { x: -500, y: HEIGHT + 500 }, WIDTH, HEIGHT);
+      expect(current.x).toBeGreaterThanOrEqual(0);
+      expect(current.y).toBeLessThanOrEqual(HEIGHT);
+    }
+    expect(current.x).toBeCloseTo(0, 0);
+    expect(current.y).toBeCloseTo(HEIGHT, 0);
   });
 });
 
@@ -177,6 +231,48 @@ describe('stepGame', () => {
 
     expect(after.aiFishes).toHaveLength(0);
     expect(after.gameOver).toBe(true);
+  });
+
+  it('does not teleport the player to a far pointer: a big fish there cannot end the game at once', () => {
+    freezeRandom();
+    // A phone-sized tank: the first touch lands on a bigger fish across the tank
+    const start = state(
+      fish({ id: 0, x: 160, y: 240, size: 20, speed: PLAYER_MAX_SPEED }),
+      [fish({ id: 1, x: 40, y: 60, size: 30 })]
+    );
+
+    const after = stepGame(setPlayerTarget(start, 40, 60), 320, 480);
+
+    expect(after.gameOver).toBe(false);
+    expect(Math.hypot(after.playerFish.x - 160, after.playerFish.y - 240)).toBeCloseTo(PLAYER_MAX_SPEED);
+  });
+
+  it('brings the player to the pointer frame by frame and keeps the target', () => {
+    freezeRandom();
+    let current = setPlayerTarget(state(fish({ id: 0, x: 160, y: 240, speed: PLAYER_MAX_SPEED }), [fish({ id: 1, x: 300, y: 460, size: 25 })]), 40, 240);
+
+    const xs: number[] = [];
+    for (let frame = 0; frame < 15; frame++) {
+      current = stepGame(current, 320, 480);
+      xs.push(current.playerFish.x);
+    }
+
+    expect(xs.slice(0, 3)).toEqual([152, 144, 136]);
+    expect(xs.at(-1)).toBe(40);
+    expect(current.playerTarget).toEqual({ x: 40, y: 240 });
+    expect(Math.cos(current.playerFish.direction)).toBeCloseTo(-1);
+  });
+
+  it('lets the player reach and eat a smaller fish by swimming to it', () => {
+    freezeRandom();
+    let current = setPlayerTarget(state(fish({ id: 0, x: 100, y: 100, size: 20, speed: PLAYER_MAX_SPEED }), [fish({ id: 1, x: 160, y: 100, size: 10 }), fish({ id: 2, x: 700, y: 500, size: 10 })]), 160, 100);
+
+    for (let frame = 0; frame < 10 && current.score === 0; frame++) {
+      current = stepGame(current, WIDTH, HEIGHT);
+    }
+
+    expect(current.score).toBe(1);
+    expect(current.aiFishes.map(f => f.id)).toEqual([2]);
   });
 
   it('does nothing once the game is over', () => {

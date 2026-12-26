@@ -2,7 +2,7 @@
 // /components/game/useGameState.ts
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { GameState } from '@/app/lib/types';
-import { createInitialGameState, movePlayer, stepGame } from '@/app/lib/game';
+import { createInitialGameState, setPlayerTarget, stepGame } from '@/app/lib/game';
 import { useSound } from './useSound';
 
 export const useGameState = (containerWidth: number, containerHeight: number) => {
@@ -32,8 +32,9 @@ export const useGameState = (containerWidth: number, containerHeight: number) =>
     prevGameOverRef.current = gameState.gameOver;
   }, [gameState.aiFishes.length, gameState.gameOver, playEatSound, playGameOverSound, playVictorySound]);
 
+  // Spune peștelui încotro să înoate; se deplasează acolo în updateGame
   const movePlayerFish = useCallback((x: number, y: number) => {
-    setGameState(prevState => movePlayer(prevState, x, y));
+    setGameState(prevState => setPlayerTarget(prevState, x, y));
   }, []);
 
   const updateGame = useCallback(() => {

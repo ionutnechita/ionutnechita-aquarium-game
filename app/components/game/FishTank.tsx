@@ -53,7 +53,7 @@ export const FishTank: React.FC = () => {
   const lastMousePosRef = useRef({ x: 0, y: 0 });
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (gameState.gameOver) return;
+    if (gameState.gameOver || showStartDialog) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -80,10 +80,12 @@ export const FishTank: React.FC = () => {
     };
   }, []);
 
-  const handleTouchMove = (event: React.TouchEvent) => {
+  // Folosit și la atingere, și la glisare: peștele înoată spre deget
+  const handleTouch = (event: React.TouchEvent) => {
     if (gameState.gameOver || showStartDialog) return;
 
     const touch = event.touches[0];
+    if (!touch) return;
     const rect = containerRef.current!.getBoundingClientRect();
     const x = touch.clientX - rect.left;
     const y = touch.clientY - rect.top;
@@ -109,7 +111,8 @@ export const FishTank: React.FC = () => {
         ref={containerRef}
         className="relative w-full h-[80vh] bg-blue-900 overflow-hidden cursor-none touch-none rounded-lg shadow-lg"
         onMouseMove={handleMouseMove}
-        onTouchMove={handleTouchMove}
+        onTouchStart={handleTouch}
+        onTouchMove={handleTouch}
       >
         {/* Folosim P5FishTank pentru rendering */}
         {useP5Rendering ? (

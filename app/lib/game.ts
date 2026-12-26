@@ -12,6 +12,8 @@ import {
 
 export const AI_FISH_COUNT = 30;
 export const PLAYER_START_SIZE = 20;
+// Viteza maximă a jucătorului, în pixeli pe cadru (peștii AI au între 0.5 și 2)
+export const PLAYER_MAX_SPEED = 8;
 // Raza din jurul jucătorului în care nu apar pești AI la începutul jocului
 export const SAFE_SPAWN_DISTANCE = 120;
 const MAX_SPAWN_ATTEMPTS = 20;
@@ -43,7 +45,7 @@ export function createInitialGameState(width: number, height: number): GameState
     x: width / 2,
     y: height / 2,
     size: PLAYER_START_SIZE,
-    speed: 2,
+    speed: PLAYER_MAX_SPEED,
     color: '#FF4757',
     direction: 0,
     isPlayer: true
@@ -67,24 +69,46 @@ export function createInitialGameState(width: number, height: number): GameState
   };
 }
 
-// Mută jucătorul la (x, y) și îl orientează spre direcția de mers
-export function movePlayer(state: GameState, x: number, y: number): GameState {
-  const dx = x - state.playerFish.x;
-  const dy = y - state.playerFish.y;
+// Stabilește punctul spre care înoată jucătorul. Peștele nu sare acolo: se
+// apropie cadru cu cadru în stepGame, cu viteza lui. Altfel prima atingere pe
+// ecran l-ar muta instantaneu oriunde, de obicei peste un pește mai mare.
+export function setPlayerTarget(state: GameState, x: number, y: number): GameState {
+  const target = state.playerTarget;
 
   // Evităm actualizările mici pentru a reduce numărul de re-randări
-  if (Math.abs(dx) < 2 && Math.abs(dy) < 2) {
+  if (target && Math.abs(x - target.x) < 1 && Math.abs(y - target.y) < 1) {
     return state;
   }
 
+  return { ...state, playerTarget: { x, y } };
+}
+
+// Mută jucătorul cu un pas spre țintă, cel mult cu viteza lui, fără să o
+// depășească și fără să iasă din acvariu
+export function movePlayerTowardsTarget(
+  player: FishProps,
+  target: { x: number; y: number } | undefined,
+  width: number,
+  height: number
+): FishProps {
+  if (!target) return player;
+
+  const dx = Math.max(0, Math.min(width, target.x)) - player.x;
+  const dy = Math.max(0, Math.min(height, target.y)) - player.y;
+  const distance = Math.hypot(dx, dy);
+
+  // Ajuns la țintă: rămâne pe loc, orientat cum era
+  if (distance < 0.5) return player;
+
+  const step = Math.min(player.speed ?? 0, distance);
+  if (step <= 0) return player;
+
   return {
-    ...state,
-    playerFish: {
-      ...state.playerFish,
-      x,
-      y,
-      direction: Math.atan2(dy, dx)
-    }
+    ...player,
+    x: Math.max(0, Math.min(width, player.x + (dx / distance) * step)),
+    y: Math.max(0, Math.min(height, player.y + (dy / distance) * step)),
+    // Foarte aproape de țintă direcția ar tremura la fiecare pixel de mișcare
+    direction: distance < 2 ? player.direction : Math.atan2(dy, dx)
   };
 }
 
@@ -117,11 +141,11 @@ export function moveAiFish(fish: FishProps, width: number, height: number): Fish
   };
 }
 
-// Avansează jocul cu un cadru: mișcă peștii AI și rezolvă cine pe cine mănâncă
+// Avansează jocul cu un cadru: mișcă jucătorul și peștii AI și rezolvă cine pe cine mănâncă
 export function stepGame(state: GameState, width: number, height: number): GameState {
   if (state.gameOver) return state;
 
-  const player = state.playerFish;
+  const player = movePlayerTowardsTarget(state.playerFish, state.playerTarget, width, height);
   const movedAiFishes = state.aiFishes.map(fish => moveAiFish(fish, width, height));
 
   // Verificăm dacă jucătorul poate mânca vreun pește
@@ -141,6 +165,7 @@ export function stepGame(state: GameState, width: number, height: number): GameS
   const playerEaten = movedAiFishes.some(fish => isTouching(fish, player) && canEat(fish, player));
 
   return {
+    ...state,
     playerFish: { ...player, size: playerSize },
     aiFishes: remainingFishes,
     score,

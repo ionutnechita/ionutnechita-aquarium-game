@@ -10,7 +10,9 @@ variables are needed.
 
 ## How it plays
 
-- Move the mouse (or drag a finger) inside the tank to steer your fish.
+- Move the mouse, or touch or drag a finger, inside the tank: your fish swims
+  towards that point. It swims fast (8 pixels per frame, four times the
+  fastest other fish) but does not jump there.
 - A fish can eat another one only if it is more than 20% bigger.
 - Every fish you eat adds 1 to the score and grows you by 10% of its size.
 - Touching a fish that can eat you ends the game.
